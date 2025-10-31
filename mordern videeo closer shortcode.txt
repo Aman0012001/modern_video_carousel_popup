@@ -1,0 +1,347 @@
+
+/**
+ * Modern Gradient Video Carousel + Premium Popup
+ * Usage: [modern_video_carousel_popup]
+ */
+function wp_modern_video_carousel_popup() {
+  ob_start(); ?>
+  <style>
+  /* ========== WRAPPER & TRACK ========== */
+  .mvx-wrap {
+    width: 100%;
+    max-width: 1300px;
+    margin: 60px auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .mvx-track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .mvx-track::-webkit-scrollbar { display: none; }
+
+  /* ========== VIDEO CARD WRAPPER (for gradient border) ========== */
+  .mvx-card-wrapper {
+  position: relative;
+  flex: 0 0 260px;
+  padding: 2px; /* Slightly rounded value for cleaner edge */
+  background: linear-gradient(135deg, #FFB36D, #FF5C97);
+  border-radius: 18px;
+  transition: box-shadow 0.4s ease, transform 0.4s ease;
+  max-height: 350px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mvx-card-wrapper:hover {
+  box-shadow: 0 0 18px 2px rgba(255, 92, 151, 0.45),
+              0 0 28px 4px rgba(255, 179, 109, 0.35);
+  transform: translateY(-3px);
+}
+
+/* ===== VIDEO CARD ===== */
+.mvx-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: #000 url('https://skyblue-albatross-865754.hostingersite.com/wp-content/uploads/2025/10/dark-fantasy-scene-scaled.jpg') center/cover no-repeat;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.4s ease;
+  aspect-ratio: 9 / 16;
+  position: relative;
+}
+
+.mvx-card:hover {
+  transform: scale(1.02);
+}
+
+/* ===== OVERLAY ===== */
+.mvx-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  transition: background 0.4s ease;
+  border-radius: 16px;
+}
+
+.mvx-card:hover .mvx-overlay {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+
+  .mvx-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#FFB36D,#FF5C97);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    transition: all 0.35s ease;
+  }
+  .mvx-card:hover .mvx-center {
+    transform: translate(-50%,-50%) scale(1.15);
+    box-shadow: 0 0 25px rgba(255,92,151,0.4);
+  }
+
+  .mvx-info {
+    position: absolute;
+    bottom: 20px; left: 0; right: 0;
+    text-align: center;
+    color: #fff;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.35s ease;
+  }
+  .mvx-card:hover .mvx-info { opacity: 1; transform: translateY(0); }
+
+  .mvx-title { font-weight: 600; font-size: 15px; }
+  .mvx-views { font-size: 13px; opacity: 0.8; }
+
+  /* ========== BOTTOM CONTROLS ========== */
+  .mvx-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 28px;
+  }
+  .mvx-arrow {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    color: #fff; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  .mvx-arrow:hover {
+    background: linear-gradient(135deg,#FFB36D,#FF5C97);
+    color: #111;
+  }
+
+  .mvx-dots {
+    display: flex; gap: 10px;
+  }
+  .mvx-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s;
+  }
+  .mvx-dot.active {
+    background: linear-gradient(135deg,#FFB36D,#FF5C97);
+    transform: scale(1.25);
+    box-shadow: 0 0 10px rgba(255,92,151,0.6);
+  }
+
+  /* ========== POPUP BOX ========== */
+  .mvx-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    animation: fadeIn 0.35s ease;
+  }
+  .mvx-popup.active { display: flex; }
+
+  @keyframes fadeIn {
+    from {opacity: 0;} to {opacity: 1;}
+  }
+
+  .mvx-popup-inner {
+    background: #1d1d1d;
+    border-radius: 12px;
+    width: 440px;
+    max-width: 90%;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255,92,151,0.4);
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    from {transform: scale(0.85); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+  }
+
+  .mvx-popup-header {
+    background: #2a2217;
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  .mvx-popup-header span { font-size: 14px; opacity: 0.8; }
+
+  .mvx-popup iframe {
+    width: 100%;
+    aspect-ratio: 9/16;
+    border: none;
+    border-radius: 0;
+  }
+
+  .mvx-popup-footer {
+    padding: 24px;
+    background: #1d1d1d;
+  }
+  .mvx-popup-footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg,#FFB36D,#FF5C97);
+    color: #111;
+    font-weight: 600;
+    font-size: 16px;
+    padding: 14px 32px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.3s ease;
+  }
+  .mvx-popup-footer a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255,92,151,0.4);
+  }
+
+  .mvx-close {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    font-size: 36px;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .mvx-close:hover { color: #FF5C97; }
+
+  @media (max-width:768px) {
+    .mvx-card-wrapper { flex: 0 0 75%; }
+  }
+  </style>
+
+  <div class="mvx-wrap">
+    <div class="mvx-track">
+      <?php
+      $videos = [
+        ['id'=>'R66qJyXaiHs','title'=>'They don’t care about your goals.','views'=>'8.9M'],
+        ['id'=>'w3jLJU7DT5E','title'=>'It’s not for you.','views'=>'4.2M'],
+        ['id'=>'kxopViU98Xo','title'=>'65% of NBA players go broke.','views'=>'9.1M'],
+        ['id'=>'D-lhorsDlUo','title'=>'Stronger again.','views'=>'6.3M'],
+        ['id'=>'Sg4vzr2cA0I','title'=>'Everything is easy.','views'=>'7.7M'],
+        ['id'=>'K4TOrB7at0Y','title'=>'Dream, fail, rise.','views'=>'3.9M']
+      ];
+      foreach ($videos as $i => $v) { ?>
+        <div class="mvx-card-wrapper">
+          <div class="mvx-card" 
+            data-index="<?php echo esc_attr($i); ?>" 
+            data-title="<?php echo esc_html($v['title']); ?>"
+            data-views="<?php echo esc_html($v['views']); ?>"
+            data-video="https://www.youtube.com/embed/<?php echo esc_attr($v['id']); ?>?autoplay=1">
+            <div class="mvx-overlay"></div>
+            <div class="mvx-center">▶</div>
+            <div class="mvx-info">
+              <div class="mvx-title"><?php echo esc_html($v['title']); ?></div>
+              <div class="mvx-views"><?php echo esc_html($v['views']); ?> views</div>
+            </div>
+          </div>
+        </div>
+      <?php } ?>
+    </div>
+
+    <div class="mvx-bottom">
+      <div class="mvx-arrow mvx-prev">❮</div>
+      <div class="mvx-dots"></div>
+      <div class="mvx-arrow mvx-next">❯</div>
+    </div>
+  </div>
+
+  <div class="mvx-popup" id="mvxPopup">
+    <div class="mvx-popup-inner">
+      <div class="mvx-popup-header">
+        <div><span id="mvxPopupIndex">Video 1 of 6</span><br><strong id="mvxPopupTitle"></strong></div>
+        <div class="mvx-close">&times;</div>
+      </div>
+      <iframe src="" allowfullscreen></iframe>
+      <div class="mvx-popup-footer">
+        <a href="#" target="_blank">⬇ Access Now $13.99</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded",()=>{
+    const track=document.querySelector(".mvx-track");
+    const cards=document.querySelectorAll(".mvx-card");
+    const prev=document.querySelector(".mvx-prev");
+    const next=document.querySelector(".mvx-next");
+    const dotsContainer=document.querySelector(".mvx-dots");
+    const popup=document.getElementById("mvxPopup");
+    const iframe=popup.querySelector("iframe");
+    const close=popup.querySelector(".mvx-close");
+    const popupTitle=document.getElementById("mvxPopupTitle");
+    const popupIndex=document.getElementById("mvxPopupIndex");
+    const total=cards.length;
+    let index=0;
+    const cardWidth=document.querySelector(".mvx-card-wrapper").offsetWidth + 24;
+    let autoSlide;
+
+    // Dots
+    cards.forEach((_,i)=>{
+      const dot=document.createElement("div");
+      dot.className="mvx-dot"+(i===0?" active":"");
+      dot.addEventListener("click",()=>goTo(i));
+      dotsContainer.appendChild(dot);
+    });
+    const dots=document.querySelectorAll(".mvx-dot");
+
+    function goTo(i){
+      index=(i+cards.length)%cards.length;
+      track.scrollTo({left:index*cardWidth,behavior:"smooth"});
+      updateDots();
+    }
+    function nextSlide(){ goTo(index+1); }
+    function prevSlide(){ goTo(index-1); }
+    function updateDots(){
+      dots.forEach((d,i)=>d.classList.toggle("active",i===index));
+    }
+
+    next.addEventListener("click",nextSlide);
+    prev.addEventListener("click",prevSlide);
+    autoSlide=setInterval(nextSlide,4000);
+
+    // Popup logic
+    cards.forEach((card,i)=>{
+      card.addEventListener("click",()=>{
+        iframe.src=card.dataset.video;
+        popupTitle.textContent=card.dataset.title+" – "+card.dataset.views+" Views";
+        popupIndex.textContent=`Video ${i+1} of ${total}`;
+        popup.classList.add("active");
+      });
+    });
+    close.addEventListener("click",()=>{
+      popup.classList.remove("active");
+      iframe.src="";
+    });
+    popup.addEventListener("click",e=>{
+      if(e.target===popup){
+        popup.classList.remove("active");
+        iframe.src="";
+      }
+    });
+  });
+  </script>
+  <?php
+  return ob_get_clean();
+}
+add_shortcode('modern_video_carousel_popup','wp_modern_video_carousel_popup');
